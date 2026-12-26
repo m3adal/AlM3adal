@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المعدل - حاسبة المعدل المدرسي في المغرب لكل المستويات</title>
+<meta name="description" content="المعدل: حاسبة معدل مدرسي مجانية في المغرب من الابتدائي إلى البكالوريا. احسب معدلك بالمعاملات مع الفروض والأنشطة المندمجة في ثوان.">
+<meta name="keywords" content="حساب المعدل, حاسبة المعدل, معدل المراقبة المستمرة, حساب معدل السنة, المغرب">
+<style>
+* { box-sizing: border-box; }
+body { font-family: Tahoma, Arial, sans-serif; background: #f2f5fa; margin: 0; padding: 16px; color: #1f2a44; }
+.wrap { max-width: 720px; margin: 0 auto; }
+@media (min-width: 1000px) {
+.wrap { max-width: 1100px; }
+.layout { display: grid; grid-template-columns: 1fr 300px; gap: 20px; align-items: start; }
+#subjects { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+#subjects .card { margin-bottom: 0; }
+.side { position: sticky; top: 16px; }
+}
+h1 { font-size: 24px; text-align: center; margin: 0 0 4px; }
+p.sub { text-align: center; color: #6b7794; margin: 0 0 14px; font-size: 14px; }
+.pick { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.pick select { flex: 1; min-width: 150px; padding: 11px; border: 1px solid #d3daea; border-radius: 10px; font-size: 15px; font-family: inherit; background: #fff; }
+.card { background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 12px rgba(0,0,0,.07); }
+.head { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+.head input.name { flex: 1; font-weight: bold; text-align: right; }
+.coefbox { display: flex; align-items: center; gap: 4px; font-size: 13px; color: #6b7794; }
+.coefbox input { width: 56px; }
+input { padding: 9px 8px; border: 1px solid #d3daea; border-radius: 8px; font-size: 15px; text-align: center; font-family: inherit; width: 100%; }
+.scores { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.score { width: 82px; }
+.score label { display: block; font-size: 12px; color: #6b7794; margin-bottom: 3px; text-align: center; }
+.score.act input { background: #fff8e6; border-color: #f0d9a0; }
+button { font-family: inherit; cursor: pointer; border: none; border-radius: 8px; }
+.small { background: #e8efff; color: #2b55d6; padding: 9px 12px; font-size: 13px; }
+.minus { background: #f1f3f8; color: #555; padding: 9px 12px; font-size: 13px; }
+.mode { background: #fff3d6; color: #8a5a00; padding: 9px 12px; font-size: 13px; }
+.del { background: #ffe6e6; color: #c62828; width: 36px; height: 36px; font-size: 18px; }
+.tools { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+.subavg { margin-top: 10px; font-size: 14px; }
+.subavg b { color: #2b55d6; font-size: 17px; }
+.direct { display: none; }
+.direct .score { width: 140px; }
+.card.isdirect .direct { display: block; }
+.card.isdirect .exams, .card.isdirect .examtools, .card.isdirect .subavg { display: none; }
+.addsub { width: 100%; padding: 12px; background: #e8efff; color: #2b55d6; font-size: 15px; margin-bottom: 12px; }
+.result { text-align: center; background: #4f7cff; color: #fff; border-radius: 14px; padding: 16px; }
+.result .num { font-size: 46px; font-weight: bold; }
+.result .s { font-size: 13px; opacity: .9; }
+.note { font-size: 12px; color: #6b7794; text-align: center; margin-top: 12px; }
+.about { background: #fff; border-radius: 14px; padding: 14px; margin-top: 14px; font-size: 14px; line-height: 1.9; }
+.about h2 { font-size: 16px; margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>المعدل</h1>
+<p class="sub">حاسبة المعدل المدرسي في المغرب لكل المستويات</p>
+<div class="pick">
+<select id="level" onchange="onLevel()"></select>
+<select id="track" style="display:none"></select>
+</div>
+<div class="layout">
+<div class="main">
+<div id="subjects"></div>
+<button class="addsub" onclick="addSubject('', 1, 2, false)">+ إضافة مادة</button>
+</div>
+<div class="side">
+<div class="result">
+<div class="s">المعدل العام</div>
+<div class="num" id="avg">--</div>
+<div class="s">مجموع المعاملات: <span id="sumCoef">0</span></div>
+</div>
+<p class="note">المعاملات الموجودة تقريبية وقد تختلف من مؤسسة لأخرى. عدّلها حسب كشف نقاطك.</p>
+</div>
+</div>
+<div class="about">
+<h2>كيف يُحسب المعدل؟</h2>
+حساب المعدل العام يتم بضرب نقطة كل مادة في معاملها، ثم جمع النتائج وقسمتها على مجموع المعاملات. ومعدل المادة هو مجموع نقاط الفروض والأنشطة المندمجة مقسوماً على عددها. تصلح هذه الحاسبة لحساب معدل المراقبة المستمرة وحساب معدل السنة في المغرب.
+</div>
+</div>
+<script>
+var levels = {
+'الأول ابتدائي':'prim','الثاني ابتدائي':'prim','الثالث ابتدائي':'prim',
+'الرابع ابتدائي':'prim','الخامس ابتدائي':'prim','السادس ابتدائي':'prim',
+'الأولى إعدادي':'prep','الثانية إعدادي':'prep','الثالثة إعدادي':'prep',
+'الجذع المشترك':'tc','الأولى باكالوريا':'bac','الثانية باكالوريا':'bac'
+};
+var tracks = ['علوم تجريبية','علوم رياضية','علوم وتكنولوجيات','آداب وعلوم إنسانية','علوم اقتصادية وتدبير'];
+var subj = {
+prim: [['اللغة العربية',1],['اللغة الفرنسية',1],['الرياضيات',1],['النشاط العلمي',1],['التربية الإسلامية',1],['الاجتماعيات',1]],
+prep: [['اللغة العربية',2],['اللغة الفرنسية',2],['اللغة الإنجليزية',1],['الرياضيات',2],['الفيزياء والكيمياء',1],['علوم الحياة والأرض',1],['الاجتماعيات',2],['التربية الإسلامية',1],['الإعلاميات',1]],
+tc: [['اللغة العربية',2],['اللغة الفرنسية',3],['اللغة الإنجليزية',2],['الرياضيات',3],['الفيزياء والكيمياء',3],['علوم الحياة والأرض',2],['التاريخ والجغرافيا',2],['التربية الإسلامية',1],['الفلسفة',1]],
+bac: [['اللغة العربية',2],['اللغة الفرنسية',3],['اللغة الإنجليزية',2],['الرياضيات',4],['الفيزياء والكيمياء',4],['علوم الحياة والأرض',4],['التاريخ والجغرافيا',2],['التربية الإسلامية',2],['الفلسفة',2]]
+};
+function init() {
+var sel = document.getElementById('level');
+Object.keys(levels).forEach(function (k) {
+var o = document.createElement('option'); o.value = k; o.textContent = k; sel.appendChild(o);
+});
+sel.value = 'الأولى إعدادي';
+var t = document.getElementById('track');
+tracks.forEach(function (k) {
+var o = document.createElement('option'); o.value = k; o.textContent = k; t.appendChild(o);
+});
+onLevel();
+}
+function onLevel() {
+var type = levels[document.getElementById('level').value];
+document.getElementById('track').style.display = (type === 'tc' || type === 'bac') ? 'block' : 'none';
+document.getElementById('subjects').innerHTML = '';
+subj[type].forEach(function (d) { addSubject(d[0], d[1], 3, false); });
+}
+function scoreBox(label, cls) {
+return '<div class="score ' + cls + '"><label>' + label + '</label><input type="number" step="0.01" min="0" oninput="calc()"></div>';
+}
+function addSubject(name, coef, exams, direct) {
+var card = document.createElement('div');
+card.className = 'card' + (direct ? ' isdirect' : '');
+var boxes = '';
+for (var i = 1; i <= exams; i++) boxes += scoreBox('الفرض ' + i, 'exam');
+boxes += scoreBox('الأنشطة المندمجة', 'act');
+card.innerHTML =
+'<div class="head"><input class="name" type="text" placeholder="اسم المادة" value="' + name + '">' +
+'<div class="coefbox">المعامل <input class="coef" type="number" step="0.5" min="0" value="' + coef + '" oninput="calc()"></div>' +
+'<button class="del" onclick="this.closest(\'.card\').remove(); calc();">×</button></div>' +
+'<div class="exams scores">' + boxes + '</div>' +
+'<div class="direct">' + scoreBox('معدل المادة جاهز', 'dir') + '</div>' +
+'<div class="tools"><button class="mode" onclick="toggleMode(this)">تبديل: معدل جاهز / فروض</button>' +
+'<span class="examtools"><button class="small" onclick="addExam(this)">+ فرض</button> <button class="minus" onclick="removeExam(this)">- فرض</button></span></div>' +
+'<div class="subavg">معدل المادة: <b class="sub">--</b></div>';
+document.getElementById('subjects').appendChild(card);
+calc();
+}
+function toggleMode(btn) { btn.closest('.card').classList.toggle('isdirect'); calc(); }
+function addExam(btn) {
+var scores = btn.closest('.card').querySelector('.exams');
+var n = scores.querySelectorAll('.exam').length + 1;
+var tmp = document.createElement('div');
+tmp.innerHTML = scoreBox('الفرض ' + n, 'exam');
+scores.insertBefore(tmp.firstChild, scores.querySelector('.act'));
+calc();
+}
+function removeExam(btn) {
+var exams = btn.closest('.card').querySelectorAll('.exam');
+if (exams.length > 0) exams[exams.length - 1].remove();
+calc();
+}
+function calc() {
+var total = 0, sumCoef = 0;
+document.querySelectorAll('#subjects .card').forEach(function (card) {
+var m = null;
+var coef = parseFloat(card.querySelector('.coef').value) || 0;
+if (card.classList.contains('isdirect')) {
+var v = card.querySelector('.dir input').value;
+if (v !== '') m = parseFloat(v);
+} else {
+var sum = 0, count = 0;
+card.querySelectorAll('.exams input').forEach(function (i) {
+if (i.value !== '') { sum += parseFloat(i.value); count++; }
+});
+if (count > 0) m = sum / count;
+card.querySelector('.sub').textContent = m === null ? '--' : m.toFixed(2);
+}
+if (m !== null) { total += m * coef; sumCoef += coef; }
+});
+document.getElementById('sumCoef').textContent = sumCoef;
+document.getElementById('avg').textContent = sumCoef > 0 ? (total / sumCoef).toFixed(2) : '--';
+}
+init();
+</script>
+</body>
+</html>
